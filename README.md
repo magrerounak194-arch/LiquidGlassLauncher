@@ -1,12 +1,12 @@
 # Liquid Glass Launcher (5D Depth • Borderless • Universal 32-bit & 64-bit)
 
-[![Download APK](https://img.shields.io/badge/Download-APK_v1.0.0_(425KB)-00B4D8?style=for-the-badge&logo=android&logoColor=white)](https://github.com/magrerounak194-arch/LiquidGlassLauncher/releases/latest/download/LiquidGlassLauncher-Universal-32-64bit-v1.0.apk)
+[![Download APK](https://img.shields.io/badge/Download-APK_v1.0.0_(425KB)-00B4D8?style=for-the-badge&logo=android&logoColor=white)](https://github.com/magrerounak194-arch/LiquidGlassLauncher/raw/main/releases/LiquidGlassLauncher-Universal-32-64bit-v1.0.apk)
 
 A lightweight, crash-safe, ultra-smooth Android Home Launcher that transforms **every installed and system app** into **borderless translucent liquid-glass water-droplet icons** — with **zero background box or outer layer**, **no app drawer**, **transparent liquid glass clock**, **3D/4D/5D depth effects**, and **custom wallpaper depth**.
 
 ## Direct Download
-- **[Download LiquidGlassLauncher-Universal-32-64bit-v1.0.apk](https://github.com/magrerounak194-arch/LiquidGlassLauncher/releases/latest/download/LiquidGlassLauncher-Universal-32-64bit-v1.0.apk)** (`425 KB`, signed with v1 + v2 + v3 schemes)
-- Or browse all releases: [Releases Page](https://github.com/magrerounak194-arch/LiquidGlassLauncher/releases)
+- **[Download LiquidGlassLauncher-Universal-32-64bit-v1.0.apk](https://github.com/magrerounak194-arch/LiquidGlassLauncher/raw/main/releases/LiquidGlassLauncher-Universal-32-64bit-v1.0.apk)** (`425 KB`, signed with v1 + v2 + v3 schemes)
+- Or browse releases: [Releases Page](https://github.com/magrerounak194-arch/LiquidGlassLauncher/releases)
 
 ## Key Features
 - **Borderless Liquid Glass Water-Droplet Icons**: Every system & installed app icon is dynamically rendered with glossy curved reflections, Fresnel icy rim highlights, internal caustic refraction glow, and realistic water droplets — with **zero background box, border, or layer** around/behind icons. Smart edge flood-fill strips flat white/solid outer plates while keeping interior details intact.

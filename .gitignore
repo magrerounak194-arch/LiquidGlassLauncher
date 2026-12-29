@@ -9,9 +9,10 @@ signing/
 *.jks
 *.keystore
 
-# Signed APK distributed via GitHub Releases
+# Signed APK in root ignored; release binary tracked inside releases/
 *.apk
 *.idsig
+!releases/*.apk
 
 # IDE / OS metadata
 .idea/
