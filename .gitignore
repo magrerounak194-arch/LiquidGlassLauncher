@@ -1,0 +1,20 @@
+# Build outputs
+build/
+.gradle/
+app/build/
+local.properties
+
+# Private signing keys (NEVER commit release keystores to a public repo!)
+signing/
+*.jks
+*.keystore
+
+# Signed APK distributed via GitHub Releases
+*.apk
+*.idsig
+
+# IDE / OS metadata
+.idea/
+*.iml
+.DS_Store
+Thumbs.db

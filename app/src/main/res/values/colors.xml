@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="transparent">#00000000</color>
+    <color name="glass_white">#FFFFFFFF</color>
+    <color name="glass_soft">#CCFFFFFF</color>
+    <color name="glass_muted">#99E6F2FF</color>
+    <color name="glass_accent">#FF4CC9F0</color>
+    <color name="glass_accent_alt">#FF72EFDD</color>
+    <color name="glass_card_bg">#33101B2D</color>
+    <color name="glass_card_stroke">#38FFFFFF</color>
+    <color name="glass_dark_bg">#E6070D1A</color>
+    <color name="glass_divider">#22FFFFFF</color>
+    <color name="danger_soft">#FFFF6B6B</color>
+    <color name="success_soft">#FF4ADE80</color>
+</resources>
