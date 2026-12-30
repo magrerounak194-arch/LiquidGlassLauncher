@@ -158,6 +158,7 @@ public class AppRepository {
         final int droplets = prefs.getDropletStyle();
         final int trans = prefs.getGlassTransparency();
         final int gloss = prefs.getGlassGloss();
+        final int theme = prefs.getIconTheme();
         final float dropDensity = optimizer.getDropletDensityMultiplier(tier);
 
         try {
@@ -182,7 +183,7 @@ public class AppRepository {
                         if (raw != null) {
                             result = LiquidGlassIconProcessor.render(
                                     raw, renderSize, app.getStableSeed(),
-                                    shape, stripBg, droplets, trans, gloss, dropDensity);
+                                    shape, stripBg, droplets, trans, gloss, dropDensity, theme);
                         }
                     } catch (Throwable t) {
                         CrashGuard.logSoftError("IconRender", t);

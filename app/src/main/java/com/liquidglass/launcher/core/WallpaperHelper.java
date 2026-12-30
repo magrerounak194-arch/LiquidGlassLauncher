@@ -25,6 +25,7 @@ import java.util.Random;
  */
 public final class WallpaperHelper {
     private static final String CUSTOM_WP_FILE = "custom_depth_wallpaper.jpg";
+    private static final String CUSTOM_LOCK_WP_FILE = "custom_lock_depth_wallpaper.jpg";
 
     private WallpaperHelper() {}
 
@@ -32,10 +33,21 @@ public final class WallpaperHelper {
         return new File(context.getFilesDir(), CUSTOM_WP_FILE);
     }
 
+    public static File getCustomLockWallpaperFile(Context context) {
+        return new File(context.getFilesDir(), CUSTOM_LOCK_WP_FILE);
+    }
+
     public static boolean saveCustomWallpaperFromUri(Context context, Uri uri, int maxSide) {
+        return saveUriToFile(context, uri, getCustomWallpaperFile(context), maxSide);
+    }
+
+    public static boolean saveCustomLockWallpaperFromUri(Context context, Uri uri, int maxSide) {
+        return saveUriToFile(context, uri, getCustomLockWallpaperFile(context), maxSide);
+    }
+
+    private static boolean saveUriToFile(Context context, Uri uri, File out, int maxSide) {
         if (uri == null) return false;
         try {
-            // Decode bounds first (prevents OOM on 2GB RAM devices even with 50MP photos!)
             BitmapFactory.Options bounds = new BitmapFactory.Options();
             bounds.inJustDecodeBounds = true;
             try (InputStream is = context.getContentResolver().openInputStream(uri)) {
@@ -59,7 +71,6 @@ public final class WallpaperHelper {
             }
             if (decoded == null) return false;
 
-            File out = getCustomWallpaperFile(context);
             try (FileOutputStream fos = new FileOutputStream(out)) {
                 decoded.compress(Bitmap.CompressFormat.JPEG, 92, fos);
             }
@@ -74,7 +85,7 @@ public final class WallpaperHelper {
     public static Bitmap loadWallpaperBitmap(Context context, LauncherPrefs prefs, DeviceOptimizer opt) {
         int mode = prefs.getWallpaperMode();
         if (mode == LauncherPrefs.WP_SYSTEM) {
-            return null; // Window reveals live/system wallpaper transparently!
+            return null;
         }
 
         DisplayMetrics dm = context.getResources().getDisplayMetrics();
@@ -82,7 +93,6 @@ public final class WallpaperHelper {
         int targetH = Math.max(640, dm.heightPixels);
 
         int tier = opt.getActiveTier(prefs);
-        // Slight extra resolution so parallax tilt & scroll never show edges
         float overScale = tier == DeviceOptimizer.TIER_2GB ? 1.08f : 1.18f;
         int w = Math.round(Math.min(targetW, tier == DeviceOptimizer.TIER_2GB ? 720 : 1080) * overScale);
         int h = Math.round((w * (float) targetH) / Math.max(1, targetW));
@@ -115,6 +125,55 @@ public final class WallpaperHelper {
         return base;
     }
 
+    public static Bitmap loadLockWallpaperBitmap(Context context, LauncherPrefs prefs, DeviceOptimizer opt) {
+        int lockMode = prefs.getLockWallpaperMode();
+        DisplayMetrics dm = context.getResources().getDisplayMetrics();
+        int targetW = Math.max(360, dm.widthPixels);
+        int targetH = Math.max(640, dm.heightPixels);
+        int tier = opt.getActiveTier(prefs);
+        int w = Math.min(targetW, tier == DeviceOptimizer.TIER_2GB ? 720 : 1080);
+        int h = Math.round((w * (float) targetH) / Math.max(1, targetW));
+
+        Bitmap base = null;
+        if (lockMode == LauncherPrefs.LOCK_WP_CUSTOM_PHOTO) {
+            File f = getCustomLockWallpaperFile(context);
+            if (f.exists() && f.length() > 0) {
+                base = decodeSampledFile(f.getAbsolutePath(), w, h);
+            }
+        } else if (lockMode >= LauncherPrefs.LOCK_WP_PRESET_OCEAN) {
+            base = generatePreset(w, h, lockMode);
+        } else {
+            // Same as Home wallpaper
+            int homeMode = prefs.getWallpaperMode();
+            if (homeMode == LauncherPrefs.WP_CUSTOM_PHOTO) {
+                File f = getCustomWallpaperFile(context);
+                if (f.exists() && f.length() > 0) {
+                    base = decodeSampledFile(f.getAbsolutePath(), w, h);
+                }
+            } else if (homeMode >= LauncherPrefs.WP_PRESET_OCEAN) {
+                base = generatePreset(w, h, homeMode);
+            }
+        }
+        if (base == null) {
+            base = generatePreset(w, h, LauncherPrefs.WP_PRESET_OCEAN);
+        }
+
+        int blurPct = prefs.getLockBlur();
+        if (blurPct > 2) {
+            int div = opt.getWallpaperBlurScaleDivisor(tier);
+            int sw = Math.max(64, base.getWidth() / div);
+            int sh = Math.max(96, base.getHeight() / div);
+            Bitmap small = Bitmap.createScaledBitmap(base, sw, sh, true);
+            int radius = Math.max(1, Math.round((blurPct / 100f) * 10f));
+            Bitmap blurred = fastBoxBlur(small, radius);
+            if (blurred != small) small.recycle();
+            base.recycle();
+            base = Bitmap.createScaledBitmap(blurred, w, h, true);
+            if (base != blurred) blurred.recycle();
+        }
+        return base;
+    }
+
     public static boolean applyAsSystemWallpaper(Context context, LauncherPrefs prefs, DeviceOptimizer opt) {
         try {
             Bitmap bmp = loadWallpaperBitmap(context, prefs, opt);
@@ -125,6 +184,52 @@ public final class WallpaperHelper {
             return true;
         } catch (Throwable t) {
             CrashGuard.logSoftError("SetSystemWp", t);
+            return false;
+        }
+    }
+
+    public static boolean applyLockDepthWallpaper(Context context, LauncherPrefs prefs, DeviceOptimizer opt) {
+        try {
+            Bitmap base = loadLockWallpaperBitmap(context, prefs, opt);
+            if (base == null) return false;
+            // Ensure mutable ARGB canvas so we can bake subtle depth vignette & water-droplet gloss
+            Bitmap out = base.copy(Bitmap.Config.ARGB_8888, true);
+            if (base != out) base.recycle();
+
+            Canvas c = new Canvas(out);
+            int w = out.getWidth(), h = out.getHeight();
+            int dim = Math.round(prefs.getLockDim() * 2.55f);
+            if (dim > 0) c.drawColor(Color.argb(dim, 2, 6, 18));
+
+            Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+            p.setShader(new RadialGradient(w * 0.5f, h * 0.45f, Math.max(w, h) * 0.72f,
+                    new int[]{0x00000000, 0x38020612},
+                    new float[]{0.5f, 1f}, Shader.TileMode.CLAMP));
+            c.drawRect(0, 0, w, h, p);
+
+            if (prefs.isLockDroplets()) {
+                Random rng = new Random(4042L);
+                for (int i = 0; i < 24; i++) {
+                    float bx = rng.nextFloat() * w;
+                    float by = rng.nextFloat() * h;
+                    float br = w * (0.012f + rng.nextFloat() * 0.032f);
+                    p.setShader(new RadialGradient(bx - br * 0.3f, by - br * 0.3f, br,
+                            new int[]{0x55FFFFFF, 0x18B8ECFF, 0x00FFFFFF},
+                            new float[]{0f, 0.55f, 1f}, Shader.TileMode.CLAMP));
+                    c.drawCircle(bx, by, br, p);
+                }
+            }
+
+            WallpaperManager wm = WallpaperManager.getInstance(context);
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.N) {
+                wm.setBitmap(out, null, true, WallpaperManager.FLAG_LOCK);
+            } else {
+                wm.setBitmap(out);
+            }
+            out.recycle();
+            return true;
+        } catch (Throwable t) {
+            CrashGuard.logSoftError("SetLockWp", t);
             return false;
         }
     }

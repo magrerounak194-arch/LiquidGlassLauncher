@@ -71,11 +71,53 @@ public class LauncherPrefs {
     public static final int SORT_SYSTEM_LAST = 2;
     public static final int SORT_RECENT = 3;
 
+    // Icon Themes (transforms every system & installed app icon style!)
+    public static final int THEME_CRYSTAL_CLEAR = 0;    // Exact reference photo liquid glass
+    public static final int THEME_AQUA_FROST = 1;       // Cool icy cyan frosted glass
+    public static final int THEME_OBSIDIAN_DARK = 2;    // Sleek smoked dark AMOLED glass
+    public static final int THEME_NEON_PRISM = 3;       // Iridescent cyan/magenta neon rim
+    public static final int THEME_ROSE_GOLD = 4;        // Warm champagne rose-gold crystal
+    public static final int THEME_EMERALD_DEW = 5;      // Lush emerald/jade translucent glass
+    public static final int THEME_PURE_TRANSPARENT = 6; // Ultra-see-through ghost glass
+
+    public static final String[] ICON_THEME_NAMES = new String[]{
+            "Crystal Clear (Photo Style)",
+            "Aqua Frost Glass",
+            "Obsidian Dark Glass",
+            "Neon Prism 5D",
+            "Rose Gold Liquid",
+            "Emerald Dew",
+            "Pure Transparent Ghost"
+    };
+
+    // Lock screen wallpaper source
+    public static final int LOCK_WP_SAME_AS_HOME = 0;
+    public static final int LOCK_WP_CUSTOM_PHOTO = 1;
+    public static final int LOCK_WP_PRESET_OCEAN = 2;
+    public static final int LOCK_WP_PRESET_AURORA = 3;
+    public static final int LOCK_WP_PRESET_SUNSET = 4;
+    public static final int LOCK_WP_PRESET_OBSIDIAN = 5;
+
+    // Bump when icon shader changes so old cached white-BG icons auto-rebuild on upgrade!
+    public static final int ICON_ENGINE_VERSION = 2;
+
     private final SharedPreferences sp;
 
     public LauncherPrefs(Context context) {
         this.sp = context.getApplicationContext()
                 .getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+        ensureIconEngineMigrated();
+    }
+
+    private void ensureIconEngineMigrated() {
+        int saved = sp.getInt("icon_engine_ver", 1);
+        if (saved < ICON_ENGINE_VERSION) {
+            sp.edit()
+                    .putInt("icon_engine_ver", ICON_ENGINE_VERSION)
+                    .putBoolean("strip_flat_bg", true)
+                    .putInt("icon_cache_ver", sp.getInt("icon_cache_ver", 1) + 1)
+                    .apply();
+        }
     }
 
     public SharedPreferences raw() {
@@ -83,6 +125,9 @@ public class LauncherPrefs {
     }
 
     // --- Icon settings ---
+    public int getIconTheme() { return clamp(sp.getInt("icon_theme", THEME_CRYSTAL_CLEAR), 0, 6); }
+    public void setIconTheme(int v) { sp.edit().putInt("icon_theme", clamp(v, 0, 6)).apply(); bumpIconVersion(); }
+
     public int getIconShape() { return sp.getInt("icon_shape", SHAPE_PURE_SILHOUETTE); }
     public void setIconShape(int v) { sp.edit().putInt("icon_shape", v).apply(); bumpIconVersion(); }
 
@@ -166,7 +211,11 @@ public class LauncherPrefs {
     public boolean isClockShowDatePill() { return sp.getBoolean("clock_date_pill", true); }
     public void setClockShowDatePill(boolean v) { sp.edit().putBoolean("clock_date_pill", v).apply(); }
 
-    // --- Wallpaper & Depth ---
+    /** 0..100 frosted glass blur inside liquid-glass water-drop clock numerals */
+    public int getClockBlur() { return sp.getInt("clock_blur", 75); }
+    public void setClockBlur(int v) { sp.edit().putInt("clock_blur", clamp(v, 0, 100)).apply(); }
+
+    // --- Home Wallpaper & Depth ---
     public int getWallpaperMode() { return sp.getInt("wp_mode", WP_PRESET_OCEAN); }
     public void setWallpaperMode(int v) { sp.edit().putInt("wp_mode", clamp(v, 0, 5)).apply(); }
 
@@ -185,6 +234,27 @@ public class LauncherPrefs {
     public int getWallpaperVersion() { return sp.getInt("wp_ver", 1); }
     public void bumpWallpaperVersion() {
         sp.edit().putInt("wp_ver", getWallpaperVersion() + 1).apply();
+    }
+
+    // --- Lock Screen Custom Depth Wallpaper ---
+    public int getLockWallpaperMode() { return clamp(sp.getInt("lock_wp_mode", LOCK_WP_SAME_AS_HOME), 0, 5); }
+    public void setLockWallpaperMode(int v) { sp.edit().putInt("lock_wp_mode", clamp(v, 0, 5)).apply(); bumpLockWallpaperVersion(); }
+
+    public int getLockParallax() { return clamp(sp.getInt("lock_wp_parallax", 80), 0, 100); }
+    public void setLockParallax(int v) { sp.edit().putInt("lock_wp_parallax", clamp(v, 0, 100)).apply(); bumpLockWallpaperVersion(); }
+
+    public int getLockBlur() { return clamp(sp.getInt("lock_wp_blur", 18), 0, 100); }
+    public void setLockBlur(int v) { sp.edit().putInt("lock_wp_blur", clamp(v, 0, 100)).apply(); bumpLockWallpaperVersion(); }
+
+    public int getLockDim() { return clamp(sp.getInt("lock_wp_dim", 14), 0, 65); }
+    public void setLockDim(int v) { sp.edit().putInt("lock_wp_dim", clamp(v, 0, 65)).apply(); bumpLockWallpaperVersion(); }
+
+    public boolean isLockDroplets() { return sp.getBoolean("lock_wp_droplets", true); }
+    public void setLockDroplets(boolean v) { sp.edit().putBoolean("lock_wp_droplets", v).apply(); bumpLockWallpaperVersion(); }
+
+    public int getLockWallpaperVersion() { return sp.getInt("lock_wp_ver", 1); }
+    public void bumpLockWallpaperVersion() {
+        sp.edit().putInt("lock_wp_ver", getLockWallpaperVersion() + 1).apply();
     }
 
     // --- RAM / Optimization ---

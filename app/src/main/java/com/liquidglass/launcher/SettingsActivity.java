@@ -2,7 +2,9 @@ package com.liquidglass.launcher;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.WallpaperManager;
 import android.app.role.RoleManager;
+import android.content.ComponentName;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.graphics.Color;
@@ -31,6 +33,7 @@ import com.liquidglass.launcher.core.DeviceOptimizer;
 import com.liquidglass.launcher.core.LauncherPrefs;
 import com.liquidglass.launcher.core.WallpaperHelper;
 import com.liquidglass.launcher.model.AppInfo;
+import com.liquidglass.launcher.wallpaper.LiquidDepthWallpaperService;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -42,12 +45,13 @@ import java.util.concurrent.Executors;
 
 /**
  * Sleek translucent Liquid Glass Settings screen covering every launcher feature:
- * Icons & Water Droplets, 3D/4D/5D Depth, Clock, Custom Wallpaper Depth,
- * Animations, RAM Tier Optimization (2GB/4GB/6GB/8GB+), Hidden Apps, and Diagnostics.
+ * 7 Icon Themes, White-BG Removal, Water Droplets, 3D/4D/5D Depth, Blurred Water-Drop Clock,
+ * Custom Home & Lock Screen Live Depth Wallpapers, Animations, RAM Optimizer, and Hidden Apps.
  */
 public class SettingsActivity extends Activity {
     private static final int REQ_PICK_WALLPAPER = 401;
     private static final int REQ_SET_HOME_ROLE = 402;
+    private static final int REQ_PICK_LOCK_WALLPAPER = 403;
 
     private LauncherPrefs prefs;
     private DeviceOptimizer optimizer;
@@ -151,8 +155,23 @@ public class SettingsActivity extends Activity {
         contentColumn.addView(statusCard);
 
         // --- LIQUID GLASS ICONS ---
-        addSectionTitle("LIQUID GLASS ICONS (BORDERLESS)");
+        addSectionTitle("LIQUID GLASS ICONS & THEMES (ZERO BG)");
         LinearLayout iconCard = makeGlassCard();
+        addChoiceRow(iconCard, "Icon Theme (7 Styles)",
+                LauncherPrefs.ICON_THEME_NAMES,
+                prefs.getIconTheme(),
+                new OnChoiceListener() {
+                    @Override
+                    public void onSelected(int idx) {
+                        prefs.setIconTheme(idx);
+                        repository.clearIconCache();
+                        Toast.makeText(SettingsActivity.this,
+                                "Theme applied: " + LauncherPrefs.ICON_THEME_NAMES[idx],
+                                Toast.LENGTH_SHORT).show();
+                        rebuildSettingsUi();
+                    }
+                });
+        addDivider(iconCard);
         addChoiceRow(iconCard, "Icon Glass Shape",
                 new String[]{"Pure Silhouette (Zero BG)", "Liquid Sphere (Chrome Style)", "Natural Crystal"},
                 prefs.getIconShape(),
@@ -359,6 +378,14 @@ public class SettingsActivity extends Activity {
                     }
                 });
         addDivider(clockCard);
+        addSliderRow(clockCard, "Water-Drop Glass Blur", prefs.getClockBlur(), 0, 100, "%",
+                new OnSliderListener() {
+                    @Override
+                    public void onFinalValue(int v) {
+                        prefs.setClockBlur(v);
+                    }
+                });
+        addDivider(clockCard);
         addChoiceRow(clockCard, "Time Format",
                 new String[]{"System Auto", "12-Hour", "24-Hour"},
                 prefs.getClockFormat(),
@@ -459,6 +486,101 @@ public class SettingsActivity extends Activity {
                 });
         contentColumn.addView(wpCard);
 
+        // --- LOCK SCREEN CUSTOM DEPTH WALLPAPER ---
+        addSectionTitle("LOCK SCREEN CUSTOM DEPTH WALLPAPER");
+        LinearLayout lockCard = makeGlassCard();
+        addChoiceRow(lockCard, "Lock Wallpaper Source",
+                new String[]{
+                        "Same as Home Wallpaper",
+                        "Custom Lock Screen Photo (Gallery)",
+                        "Preset: Midnight Ocean Glass",
+                        "Preset: Emerald Aurora",
+                        "Preset: Sunset Prism",
+                        "Preset: Obsidian Crystal"
+                },
+                prefs.getLockWallpaperMode(),
+                new OnChoiceListener() {
+                    @Override
+                    public void onSelected(int idx) {
+                        if (idx == LauncherPrefs.LOCK_WP_CUSTOM_PHOTO) {
+                            openLockWallpaperPicker();
+                        } else {
+                            prefs.setLockWallpaperMode(idx);
+                            rebuildSettingsUi();
+                        }
+                    }
+                });
+        addDivider(lockCard);
+        addActionRow(lockCard, "Pick Custom Lock Screen Photo",
+                "Use a separate photo for Lock Screen with live depth",
+                new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        openLockWallpaperPicker();
+                    }
+                });
+        addDivider(lockCard);
+        addSliderRow(lockCard, "Lock Depth Parallax", prefs.getLockParallax(), 0, 100, "%",
+                new OnSliderListener() {
+                    @Override
+                    public void onFinalValue(int v) {
+                        prefs.setLockParallax(v);
+                    }
+                });
+        addDivider(lockCard);
+        addSliderRow(lockCard, "Lock Glass Blur", prefs.getLockBlur(), 0, 100, "%",
+                new OnSliderListener() {
+                    @Override
+                    public void onFinalValue(int v) {
+                        prefs.setLockBlur(v);
+                    }
+                });
+        addDivider(lockCard);
+        addSliderRow(lockCard, "Lock Dim / Contrast", prefs.getLockDim(), 0, 60, "%",
+                new OnSliderListener() {
+                    @Override
+                    public void onFinalValue(int v) {
+                        prefs.setLockDim(v);
+                    }
+                });
+        addDivider(lockCard);
+        addSwitchRow(lockCard, "Lock Screen Water Droplets", "Floating translucent dew & depth sheen",
+                prefs.isLockDroplets(),
+                new CompoundButton.OnCheckedChangeListener() {
+                    @Override
+                    public void onCheckedChanged(CompoundButton b, boolean checked) {
+                        prefs.setLockDroplets(checked);
+                    }
+                });
+        addDivider(lockCard);
+        addActionRow(lockCard, "Preview Live Lock Screen",
+                "Test blurred water-drop clock & live tilt depth effect",
+                new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        startActivity(new Intent(SettingsActivity.this, LockPreviewActivity.class));
+                    }
+                });
+        addDivider(lockCard);
+        addActionRow(lockCard, "Set Live Depth Wallpaper (Home + Lock)",
+                "Activates real tilt-reactive 5D depth wallpaper on Lock Screen",
+                new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        openLiveWallpaperPicker();
+                    }
+                });
+        addDivider(lockCard);
+        addActionRow(lockCard, "Apply Custom Depth to Lock Screen Only",
+                "Sets depth-blurred droplet photo directly as Lock Screen wallpaper",
+                new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        applyLockWallpaperStatic();
+                    }
+                });
+        contentColumn.addView(lockCard);
+
         // --- APPS & MAINTENANCE ---
         addSectionTitle("APPS, CACHE & DIAGNOSTICS");
         LinearLayout sysCard = makeGlassCard();
@@ -537,7 +659,7 @@ public class SettingsActivity extends Activity {
                     }
                 });
         addDivider(sysCard);
-        addInfoRow(sysCard, "Liquid Glass Launcher v1.0",
+        addInfoRow(sysCard, "Liquid Glass Launcher v1.1.0",
                 optimizer.getAbiSupportLabel() + "\nAndroid 5.0 (API 21) – Android 16 (API 36) • Process: "
                         + (optimizer.is64BitProcess() ? "64-bit" : "32-bit"));
         contentColumn.addView(sysCard);
@@ -578,6 +700,47 @@ public class SettingsActivity extends Activity {
         } catch (Throwable t) {
             Toast.makeText(this, "No gallery app found", Toast.LENGTH_SHORT).show();
         }
+    }
+
+    private void openLockWallpaperPicker() {
+        try {
+            Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+            intent.setType("image/*");
+            intent.addCategory(Intent.CATEGORY_OPENABLE);
+            startActivityForResult(Intent.createChooser(intent, "Choose Lock Screen Depth Photo"), REQ_PICK_LOCK_WALLPAPER);
+        } catch (Throwable t) {
+            Toast.makeText(this, "No gallery app found", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void openLiveWallpaperPicker() {
+        try {
+            Intent i = new Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER);
+            i.putExtra(WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT,
+                    new ComponentName(this, LiquidDepthWallpaperService.class));
+            startActivity(i);
+            Toast.makeText(this, "Tap 'Set wallpaper' > 'Home and lock screen'", Toast.LENGTH_LONG).show();
+        } catch (Throwable t) {
+            Toast.makeText(this, "Live wallpaper picker unavailable — use 'Apply Custom Depth to Lock Screen Only'", Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void applyLockWallpaperStatic() {
+        Toast.makeText(this, "Applying depth lock screen wallpaper...", Toast.LENGTH_SHORT).show();
+        Executors.newSingleThreadExecutor().execute(new Runnable() {
+            @Override
+            public void run() {
+                final boolean ok = WallpaperHelper.applyLockDepthWallpaper(SettingsActivity.this, prefs, optimizer);
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        Toast.makeText(SettingsActivity.this,
+                                ok ? "Lock screen wallpaper updated!" : "Could not update lock wallpaper",
+                                Toast.LENGTH_SHORT).show();
+                    }
+                });
+            }
+        });
     }
 
     private void applyToSystemWallpaper() {
@@ -646,9 +809,10 @@ public class SettingsActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode == REQ_PICK_WALLPAPER && resultCode == RESULT_OK && data != null && data.getData() != null) {
-            final Uri uri = data.getData();
-            final int maxSide = optimizer.getActiveTier(prefs) == DeviceOptimizer.TIER_2GB ? 960 : 1440;
+        if (resultCode != RESULT_OK || data == null || data.getData() == null) return;
+        final Uri uri = data.getData();
+        final int maxSide = optimizer.getActiveTier(prefs) == DeviceOptimizer.TIER_2GB ? 960 : 1440;
+        if (requestCode == REQ_PICK_WALLPAPER) {
             Toast.makeText(this, "Processing depth wallpaper...", Toast.LENGTH_SHORT).show();
             Executors.newSingleThreadExecutor().execute(new Runnable() {
                 @Override
@@ -664,6 +828,26 @@ public class SettingsActivity extends Activity {
                                 rebuildSettingsUi();
                             } else {
                                 Toast.makeText(SettingsActivity.this, "Failed to load image", Toast.LENGTH_SHORT).show();
+                            }
+                        }
+                    });
+                }
+            });
+        } else if (requestCode == REQ_PICK_LOCK_WALLPAPER) {
+            Toast.makeText(this, "Processing lock screen photo...", Toast.LENGTH_SHORT).show();
+            Executors.newSingleThreadExecutor().execute(new Runnable() {
+                @Override
+                public void run() {
+                    final boolean ok = WallpaperHelper.saveCustomLockWallpaperFromUri(SettingsActivity.this, uri, maxSide);
+                    runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            if (ok) {
+                                prefs.setLockWallpaperMode(LauncherPrefs.LOCK_WP_CUSTOM_PHOTO);
+                                Toast.makeText(SettingsActivity.this, "Lock screen photo saved! Preview or Apply below.", Toast.LENGTH_LONG).show();
+                                rebuildSettingsUi();
+                            } else {
+                                Toast.makeText(SettingsActivity.this, "Failed to load lock image", Toast.LENGTH_SHORT).show();
                             }
                         }
                     });

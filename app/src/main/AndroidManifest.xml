@@ -72,5 +72,26 @@
             android:screenOrientation="portrait"
             android:theme="@style/SettingsTheme" />
 
+        <activity
+            android:name=".LockPreviewActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden|uiMode"
+            android:exported="false"
+            android:label="Lock Screen Preview"
+            android:screenOrientation="portrait"
+            android:theme="@style/LauncherTheme" />
+
+        <service
+            android:name=".wallpaper.LiquidDepthWallpaperService"
+            android:exported="true"
+            android:label="Liquid Glass 5D Depth"
+            android:permission="android.permission.BIND_WALLPAPER">
+            <intent-filter>
+                <action android:name="android.service.wallpaper.WallpaperService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.wallpaper"
+                android:resource="@xml/liquid_depth_wallpaper" />
+        </service>
+
     </application>
 </manifest>

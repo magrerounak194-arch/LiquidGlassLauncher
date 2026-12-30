@@ -274,7 +274,8 @@ public class MainActivity extends Activity implements DepthSensorController.List
                 prefs.getClockSizePct(),
                 prefs.getClockFormat(),
                 prefs.isClockDroplets(),
-                prefs.isClockShowDatePill());
+                prefs.isClockShowDatePill(),
+                prefs.getClockBlur());
 
         pagerView.setPageAnimationMode(prefs.getPageAnimation());
         dockView.setVisibility(prefs.isShowDock() ? View.VISIBLE : View.GONE);
@@ -284,6 +285,7 @@ public class MainActivity extends Activity implements DepthSensorController.List
         final int wpMode = prefs.getWallpaperMode();
         if (wpMode == LauncherPrefs.WP_SYSTEM) {
             wallpaperView.setWallpaperBitmap(null);
+            clockView.setBackdropBitmap(null);
             return;
         }
         Executors.newSingleThreadExecutor().execute(new Runnable() {
@@ -295,6 +297,7 @@ public class MainActivity extends Activity implements DepthSensorController.List
                     public void run() {
                         if (!isFinishing()) {
                             wallpaperView.setWallpaperBitmap(bmp);
+                            clockView.setBackdropBitmap(bmp);
                         } else if (bmp != null && !bmp.isRecycled()) {
                             bmp.recycle();
                         }
@@ -541,9 +544,9 @@ public class MainActivity extends Activity implements DepthSensorController.List
 
     private void showHomeQuickMenu() {
         String[] options = new String[]{
+                "Change Icon Theme (7 Styles)",
+                "Lock Screen Depth Wallpaper",
                 "Wallpaper & Depth Effects",
-                "Liquid Glass Icons",
-                "Clock Style",
                 "All Settings",
                 "Refresh All App Icons"
         };
@@ -552,7 +555,11 @@ public class MainActivity extends Activity implements DepthSensorController.List
                 .setItems(options, new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
-                        if (which == 4) {
+                        if (which == 0) {
+                            showQuickThemePicker();
+                        } else if (which == 1) {
+                            startActivity(new Intent(MainActivity.this, LockPreviewActivity.class));
+                        } else if (which == 4) {
                             repository.clearIconCache();
                             prefs.bumpIconVersion();
                             reloadApps(true);
@@ -562,6 +569,26 @@ public class MainActivity extends Activity implements DepthSensorController.List
                         }
                     }
                 }).show();
+    }
+
+    private void showQuickThemePicker() {
+        new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle("Choose Liquid Glass Icon Theme")
+                .setSingleChoiceItems(LauncherPrefs.ICON_THEME_NAMES, prefs.getIconTheme(),
+                        new DialogInterface.OnClickListener() {
+                            @Override
+                            public void onClick(DialogInterface dialog, int which) {
+                                dialog.dismiss();
+                                prefs.setIconTheme(which);
+                                lastIconVersion = prefs.getIconCacheVersion();
+                                repository.clearIconCache();
+                                reloadApps(true);
+                                Toast.makeText(MainActivity.this,
+                                        "Theme: " + LauncherPrefs.ICON_THEME_NAMES[which],
+                                        Toast.LENGTH_SHORT).show();
+                            }
+                        })
+                .show();
     }
 
     private void moveAppInHome(AppInfo info, int delta) {
