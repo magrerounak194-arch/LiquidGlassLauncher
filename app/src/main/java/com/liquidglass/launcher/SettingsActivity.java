@@ -157,7 +157,7 @@ public class SettingsActivity extends Activity {
         // --- LIQUID GLASS ICONS ---
         addSectionTitle("LIQUID GLASS ICONS & THEMES (ZERO BG)");
         LinearLayout iconCard = makeGlassCard();
-        addChoiceRow(iconCard, "Icon Theme (7 Styles)",
+        addChoiceRow(iconCard, "Icon Theme (9 Styles)",
                 LauncherPrefs.ICON_THEME_NAMES,
                 prefs.getIconTheme(),
                 new OnChoiceListener() {
@@ -659,7 +659,7 @@ public class SettingsActivity extends Activity {
                     }
                 });
         addDivider(sysCard);
-        addInfoRow(sysCard, "Liquid Glass Launcher v1.1.0",
+        addInfoRow(sysCard, "Liquid Glass Launcher v1.2.0",
                 optimizer.getAbiSupportLabel() + "\nAndroid 5.0 (API 21) – Android 16 (API 36) • Process: "
                         + (optimizer.is64BitProcess() ? "64-bit" : "32-bit"));
         contentColumn.addView(sysCard);

@@ -58,6 +58,13 @@ public final class LiquidGlassIconProcessor {
                                 int themeMode) {
         if (drawable == null || outputSize <= 0) return null;
 
+        if (themeMode == LauncherPrefs.THEME_CHROME_3D_COIN) {
+            return ExtraIconThemes.renderChrome3DCoin(drawable, outputSize, seed, stripFlatBg);
+        }
+        if (themeMode == LauncherPrefs.THEME_MARBLE_CHROME_MEDALLION) {
+            return ExtraIconThemes.renderMarbleChromeMedallion(drawable, outputSize, seed, stripFlatBg);
+        }
+
         try {
             // 1. Extract source icon (aggressively drops white/neutral adaptive bg layer!)
             Bitmap src = extractIconBitmap(drawable, outputSize, shapeMode, stripFlatBg);

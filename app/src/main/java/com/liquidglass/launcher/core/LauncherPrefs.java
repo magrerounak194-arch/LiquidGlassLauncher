@@ -78,7 +78,9 @@ public class LauncherPrefs {
     public static final int THEME_NEON_PRISM = 3;       // Iridescent cyan/magenta neon rim
     public static final int THEME_ROSE_GOLD = 4;        // Warm champagne rose-gold crystal
     public static final int THEME_EMERALD_DEW = 5;      // Lush emerald/jade translucent glass
-    public static final int THEME_PURE_TRANSPARENT = 6; // Ultra-see-through ghost glass
+    public static final int THEME_PURE_TRANSPARENT = 6;      // Ultra-see-through ghost glass
+    public static final int THEME_CHROME_3D_COIN = 7;        // 3D extruded chrome metallic coin
+    public static final int THEME_MARBLE_CHROME_MEDALLION = 8; // Glossy veined marble + chrome bezel
 
     public static final String[] ICON_THEME_NAMES = new String[]{
             "Crystal Clear (Photo Style)",
@@ -87,7 +89,9 @@ public class LauncherPrefs {
             "Neon Prism 5D",
             "Rose Gold Liquid",
             "Emerald Dew",
-            "Pure Transparent Ghost"
+            "Pure Transparent Ghost",
+            "3D Chrome Metallic Coin",
+            "Marble Chrome Medallion"
     };
 
     // Lock screen wallpaper source
@@ -98,8 +102,8 @@ public class LauncherPrefs {
     public static final int LOCK_WP_PRESET_SUNSET = 4;
     public static final int LOCK_WP_PRESET_OBSIDIAN = 5;
 
-    // Bump when icon shader changes so old cached white-BG icons auto-rebuild on upgrade!
-    public static final int ICON_ENGINE_VERSION = 2;
+    // Bump when icon shader changes so old cached icons auto-rebuild cleanly on upgrade!
+    public static final int ICON_ENGINE_VERSION = 3;
 
     private final SharedPreferences sp;
 
@@ -125,8 +129,8 @@ public class LauncherPrefs {
     }
 
     // --- Icon settings ---
-    public int getIconTheme() { return clamp(sp.getInt("icon_theme", THEME_CRYSTAL_CLEAR), 0, 6); }
-    public void setIconTheme(int v) { sp.edit().putInt("icon_theme", clamp(v, 0, 6)).apply(); bumpIconVersion(); }
+    public int getIconTheme() { return clamp(sp.getInt("icon_theme", THEME_CRYSTAL_CLEAR), 0, 8); }
+    public void setIconTheme(int v) { sp.edit().putInt("icon_theme", clamp(v, 0, 8)).apply(); bumpIconVersion(); }
 
     public int getIconShape() { return sp.getInt("icon_shape", SHAPE_PURE_SILHOUETTE); }
     public void setIconShape(int v) { sp.edit().putInt("icon_shape", v).apply(); bumpIconVersion(); }

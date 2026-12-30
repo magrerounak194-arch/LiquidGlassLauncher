@@ -544,7 +544,7 @@ public class MainActivity extends Activity implements DepthSensorController.List
 
     private void showHomeQuickMenu() {
         String[] options = new String[]{
-                "Change Icon Theme (7 Styles)",
+                "Change Icon Theme (9 Styles)",
                 "Lock Screen Depth Wallpaper",
                 "Wallpaper & Depth Effects",
                 "All Settings",

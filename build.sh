@@ -33,8 +33,8 @@ echo "==> Step 2: Linking resources & generating R.java..."
     --java "$BUILD_DIR/gen" \
     --min-sdk-version 21 \
     --target-sdk-version 35 \
-    --version-code 2 \
-    --version-name "1.1.0" \
+    --version-code 3 \
+    --version-name "1.2.0" \
     "$BUILD_DIR/res_compiled/resources.zip"
 
 echo "==> Step 3: Compiling Java sources (API 21-36 compatible, universal bytecode)..."
@@ -78,7 +78,7 @@ if [ ! -f "$KEYSTORE" ]; then
         -dname "CN=Liquid Glass Launcher,OU=Mobile,O=LiquidGlass,L=IN,ST=IN,C=IN" >/dev/null 2>&1
 fi
 
-OUT_APK="$PROJECT_DIR/LiquidGlassLauncher-Universal-32-64bit-v1.1.apk"
+OUT_APK="$PROJECT_DIR/LiquidGlassLauncher-Universal-32-64bit-v1.2.apk"
 echo "==> Step 7: Signing APK (v1 + v2 + v3 schemes for Android 5.0–16)..."
 "$APKSIGNER" sign \
     --ks "$KEYSTORE" \
